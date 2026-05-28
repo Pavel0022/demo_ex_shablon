@@ -1,0 +1,387 @@
+--
+-- PostgreSQL database dump
+--
+
+\restrict A5XbEOdkNATJLftWSbzP1LSAunqW8whSlpw8tWKjKmbHnA3U5BIwu9n0vCOIqgh
+
+-- Dumped from database version 18.3
+-- Dumped by pg_dump version 18.3
+
+-- Started on 2026-05-28 23:37:11
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+--
+-- TOC entry 6 (class 2615 OID 2200)
+-- Name: public; Type: SCHEMA; Schema: -; Owner: pg_database_owner
+--
+
+CREATE SCHEMA public;
+
+
+ALTER SCHEMA public OWNER TO pg_database_owner;
+
+--
+-- TOC entry 5024 (class 0 OID 0)
+-- Dependencies: 6
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: pg_database_owner
+--
+
+COMMENT ON SCHEMA public IS 'standard public schema';
+
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 221 (class 1259 OID 24682)
+-- Name: cart_items; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.cart_items (
+    id bigint NOT NULL,
+    user_id uuid NOT NULL,
+    product_id bigint NOT NULL,
+    quantity integer DEFAULT 1 NOT NULL,
+    CONSTRAINT cart_items_quantity_check CHECK ((quantity > 0))
+);
+
+
+ALTER TABLE public.cart_items OWNER TO postgres;
+
+--
+-- TOC entry 222 (class 1259 OID 24691)
+-- Name: cart_items_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.cart_items_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.cart_items_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5025 (class 0 OID 0)
+-- Dependencies: 222
+-- Name: cart_items_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.cart_items_id_seq OWNED BY public.cart_items.id;
+
+
+--
+-- TOC entry 223 (class 1259 OID 24692)
+-- Name: favorite_products; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.favorite_products (
+    user_id uuid NOT NULL,
+    product_id bigint NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.favorite_products OWNER TO postgres;
+
+--
+-- TOC entry 224 (class 1259 OID 24699)
+-- Name: products; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.products (
+    id bigint NOT NULL,
+    title text NOT NULL,
+    description text,
+    price numeric(10,2) NOT NULL,
+    old_price numeric(10,2),
+    discount smallint DEFAULT 0,
+    image_url text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    discount_percent smallint DEFAULT 0,
+    is_new boolean DEFAULT false,
+    was_bought boolean DEFAULT false,
+    CONSTRAINT products_discount_check CHECK (((discount >= 0) AND (discount <= 100))),
+    CONSTRAINT products_discount_percent_check CHECK (((discount_percent >= 0) AND (discount_percent <= 100))),
+    CONSTRAINT products_old_price_check CHECK ((old_price >= (0)::numeric)),
+    CONSTRAINT products_price_check CHECK ((price >= (0)::numeric))
+);
+
+
+ALTER TABLE public.products OWNER TO postgres;
+
+--
+-- TOC entry 225 (class 1259 OID 24719)
+-- Name: products_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.products_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.products_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 5026 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: products_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.products_id_seq OWNED BY public.products.id;
+
+
+--
+-- TOC entry 226 (class 1259 OID 24720)
+-- Name: users; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.users (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    phone character varying(32) NOT NULL,
+    email character varying(255),
+    first_name character varying(100),
+    last_name character varying(100),
+    password_hash text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE public.users OWNER TO postgres;
+
+--
+-- TOC entry 4827 (class 2604 OID 24733)
+-- Name: cart_items id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.cart_items ALTER COLUMN id SET DEFAULT nextval('public.cart_items_id_seq'::regclass);
+
+
+--
+-- TOC entry 4830 (class 2604 OID 24734)
+-- Name: products id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.products ALTER COLUMN id SET DEFAULT nextval('public.products_id_seq'::regclass);
+
+
+--
+-- TOC entry 5013 (class 0 OID 24682)
+-- Dependencies: 221
+-- Data for Name: cart_items; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.cart_items (id, user_id, product_id, quantity) FROM stdin;
+\.
+
+
+--
+-- TOC entry 5015 (class 0 OID 24692)
+-- Dependencies: 223
+-- Data for Name: favorite_products; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.favorite_products (user_id, product_id, created_at) FROM stdin;
+\.
+
+
+--
+-- TOC entry 5016 (class 0 OID 24699)
+-- Dependencies: 224
+-- Data for Name: products; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.products (id, title, description, price, old_price, discount, image_url, created_at, updated_at, discount_percent, is_new, was_bought) FROM stdin;
+3	Хлеб пшеничный нарезной, 400 г	Мягкий пшеничный хлеб в нарезке для бутербродов и тостов.	39.90	49.90	20	https://example.com/images/bread-white.png	2025-11-26 17:02:01.659081+03	2025-11-26 17:02:01.659081+03	0	f	f
+4	Сыр «Голландский» 45%, 300 г	Полутвёрдый сыр с мягким сливочным вкусом.	249.00	299.00	17	https://example.com/images/cheese-golland.png	2025-11-26 17:02:01.659081+03	2025-11-26 17:02:01.659081+03	0	f	f
+5	Кофе молотый «Северный» 250 г	Насыщенный молотый кофе средней обжарки.	349.00	399.00	13	https://example.com/images/coffee-north.png	2025-11-26 17:02:01.659081+03	2025-11-26 17:02:01.659081+03	0	f	f
+6	Чай зелёный с жасмином, 100 г	Ароматный зелёный чай с натуральным жасмином.	189.00	219.00	14	https://example.com/images/tea-jasmine.png	2025-11-26 17:02:01.659081+03	2025-11-26 17:02:01.659081+03	0	f	f
+7	Яйцо куриное С1, 10 шт	Отборные куриные яйца категории С1.	89.90	99.90	10	https://example.com/images/eggs-10.png	2025-11-26 17:02:01.659081+03	2025-11-26 17:02:01.659081+03	0	f	f
+8	Масло сливочное 82.5%, 180 г	Натуральное сливочное масло для бутербродов и выпечки.	169.00	199.00	15	https://example.com/images/butter-82.png	2025-11-26 17:02:01.659081+03	2025-11-26 17:02:01.659081+03	0	f	f
+9	Йогурт питьевой клубничный, 930 г	Лёгкий йогурт с кусочками клубники в большой бутылке.	129.00	149.00	13	https://example.com/images/yogurt-strawberry.png	2025-11-26 17:02:01.659081+03	2025-11-26 17:02:01.659081+03	0	f	f
+10	Мёд таёжный, 500 г	Натуральный таёжный мёд янтарного цвета.	399.00	459.00	13	https://example.com/images/honey-taiga.png	2025-11-26 17:02:01.659081+03	2025-11-26 17:02:01.659081+03	0	f	f
+2	Молоко «Северное фермерское» 2.5%, 1 л	Пастеризованное молоко от локальных фермерских хозяйств.	79.90	\N	\N	https://example.com/images/milk-25.png	2025-11-26 17:02:01.659081+03	2025-11-26 17:02:01.659081+03	0	f	f
+1	Чипсы Lays «Сметана и лук», 150 г	Картофельные чипсы с классическим вкусом сметаны и лука.	44.50	\N	\N	https://example.com/images/lays-sour-cream.png	2025-11-26 17:02:01.659081+03	2025-11-26 17:02:01.659081+03	0	t	t
+\.
+
+
+--
+-- TOC entry 5018 (class 0 OID 24720)
+-- Dependencies: 226
+-- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.users (id, phone, email, first_name, last_name, password_hash, created_at, updated_at) FROM stdin;
+d228e8c0-b405-479b-a8d7-1f32c63c5222	79999999999		gg	gg	$2a$10$BJpVCrSDC3CsIq.82jDSmuX514IsKS19LluF/h8REUskYRaD3q68K	2025-11-26 17:08:41.589947+03	2025-11-26 17:08:41.589947+03
+98b9d04c-cbec-4326-bf03-3f703650ffe1	79999999998	asdad@gmail.com	фывыф	фыв	$2a$10$o9zAn741keSnVsUEo.sldOuNz4jrB/Cg8xonKRJRSNPvHAQSi0Lue	2026-05-27 23:35:07.190652+03	2026-05-27 23:35:07.190652+03
+\.
+
+
+--
+-- TOC entry 5027 (class 0 OID 0)
+-- Dependencies: 222
+-- Name: cart_items_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.cart_items_id_seq', 1, false);
+
+
+--
+-- TOC entry 5028 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: products_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.products_id_seq', 10, true);
+
+
+--
+-- TOC entry 4846 (class 2606 OID 24736)
+-- Name: cart_items cart_items_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.cart_items
+    ADD CONSTRAINT cart_items_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4848 (class 2606 OID 24738)
+-- Name: cart_items cart_items_user_id_product_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.cart_items
+    ADD CONSTRAINT cart_items_user_id_product_id_key UNIQUE (user_id, product_id);
+
+
+--
+-- TOC entry 4851 (class 2606 OID 24740)
+-- Name: favorite_products favorite_products_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.favorite_products
+    ADD CONSTRAINT favorite_products_pkey PRIMARY KEY (user_id, product_id);
+
+
+--
+-- TOC entry 4855 (class 2606 OID 24742)
+-- Name: products products_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.products
+    ADD CONSTRAINT products_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4857 (class 2606 OID 24744)
+-- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_email_key UNIQUE (email);
+
+
+--
+-- TOC entry 4859 (class 2606 OID 24746)
+-- Name: users users_phone_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_phone_key UNIQUE (phone);
+
+
+--
+-- TOC entry 4861 (class 2606 OID 24748)
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4849 (class 1259 OID 24749)
+-- Name: idx_cart_items_user; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_cart_items_user ON public.cart_items USING btree (user_id);
+
+
+--
+-- TOC entry 4852 (class 1259 OID 24750)
+-- Name: idx_favorites_user; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_favorites_user ON public.favorite_products USING btree (user_id);
+
+
+--
+-- TOC entry 4853 (class 1259 OID 24751)
+-- Name: idx_products_title_trgm; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_products_title_trgm ON public.products USING gin (title public.gin_trgm_ops);
+
+
+--
+-- TOC entry 4862 (class 2606 OID 24752)
+-- Name: cart_items cart_items_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.cart_items
+    ADD CONSTRAINT cart_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 4863 (class 2606 OID 24757)
+-- Name: cart_items cart_items_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.cart_items
+    ADD CONSTRAINT cart_items_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 4864 (class 2606 OID 24762)
+-- Name: favorite_products favorite_products_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.favorite_products
+    ADD CONSTRAINT favorite_products_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 4865 (class 2606 OID 24767)
+-- Name: favorite_products favorite_products_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.favorite_products
+    ADD CONSTRAINT favorite_products_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+-- Completed on 2026-05-28 23:37:12
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict A5XbEOdkNATJLftWSbzP1LSAunqW8whSlpw8tWKjKmbHnA3U5BIwu9n0vCOIqgh
+
